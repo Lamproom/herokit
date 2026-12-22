@@ -224,6 +224,16 @@ LAYOUT = {
 THEME_NAME = _RAW_TOML.get("theme", "nord")
 PAL = parse_palette(THEME_NAME)
 QUIET_SPECS = parse_quiet_specs()
+SHOW_VALUES: bool = bool(_RAW_TOML.get("lamps", {}).get("show_values", True))
+LAMP_SHOW_VALUE: dict[str, bool] = {
+    k: v["show_value"]
+    for k, v in _RAW_TOML.get("lamp", {}).items()
+    if isinstance(v, dict) and isinstance(v.get("show_value"), bool)
+}
+
+
+def lamp_show_value(lamp_id: str) -> bool:
+    return LAMP_SHOW_VALUE.get(lamp_id, SHOW_VALUES)
 
 # The desktop the bar sits on: 1920x1080 so Gantry renders at real 15 px text.
 W, H = 1920, 1080
@@ -464,11 +474,48 @@ def count_badge(st: State) -> str | None:
     return tok if tok.isdigit() else None
 
 
-def compact_points_text(st: State) -> str:
+def is_numeric_badge(tok: str) -> bool:
+    digits = tok[:-1] if tok.endswith(("%", "?")) else tok
+    return bool(digits) and digits.isascii() and digits.isdigit()
+
+
+def compact_points_text(st: State, show_value: bool | None = None) -> str:
     cls = state_classes(st)
-    glyph = "\U000f075f" if (cls & {"muted", "warn"}) else "\uf028"
-    compact = " ".join(t for t in st.frames[0].split() if any(c.isalnum() for c in t))
-    return f"{glyph} {compact}" if compact else glyph
+    muted = bool(cls & {"muted", "warn"})
+    tokens = st.frames[0].split()
+    fallback_glyph = "\U000f075f" if muted else "\uf028"
+    if tokens and not any(c.isalnum() for c in tokens[0]) and tokens[0] != "\u2026":
+        glyph, rest = tokens[0], tokens[1:]
+    else:
+        glyph, rest = fallback_glyph, tokens
+    alnum = [t for t in rest if any(c.isalnum() for c in t)]
+    if not alnum:
+        return st.frames[0].strip() or glyph
+    if muted:
+        return f"{glyph} {' '.join(alnum)}"
+    inferred_pct = round(st.vol * 100) if st.vol is not None else None
+    trailing_vol = None
+    last = alnum[-1]
+    has_pct = last.endswith("%")
+    num_s = last[:-1] if has_pct else last
+    if num_s and num_s.isascii() and num_s.isdigit():
+        n = int(num_s)
+        if has_pct or (inferred_pct is not None and abs(inferred_pct - n) <= 1):
+            trailing_vol = n
+    if trailing_vol is not None and len(alnum) > 1:
+        device_name = " ".join(alnum[:-1])
+        vol_pct = trailing_vol
+    else:
+        device_name = " ".join(alnum)
+        vol_pct = None
+    sv = lamp_show_value("points") if show_value is None else show_value
+    if not sv:
+        return f"{glyph} {device_name}"
+    if vol_pct is not None:
+        return f"{glyph} {device_name} {vol_pct}%"
+    if LAMP_SHOW_VALUE.get("points") is True and inferred_pct is not None and not (cls & {"offline", "amber"}):
+        return f"{glyph} {device_name} {inferred_pct}%"
+    return f"{glyph} {device_name}"
 
 
 def instrument_width(lamp_id: str, st: State) -> float:
@@ -492,21 +539,28 @@ def instrument_width(lamp_id: str, st: State) -> float:
     return 0.0
 
 
-def display_spec(lamp_id: str, st: State, text_override: str | None = None) -> tuple[str, str, float, bool]:
+def display_spec(
+    lamp_id: str,
+    st: State,
+    text_override: str | None = None,
+    show_value: bool | None = None,
+) -> tuple[str, str, float, bool]:
     """Returns `(text, tail, font_size, is_icon_only)` matching Gantry's `lamp_view.rs`."""
+    sv = lamp_show_value(lamp_id) if show_value is None else show_value
     raw = text_override if text_override is not None else st.frames[0]
     if lamp_id in ("roundhouse", "broker", "tender", "switchyard"):
-        badge = count_badge(st)
+        badge = count_badge(st) if sv else None
         return (badge or "", "", FS, False)
     if lamp_id == "logbook":
         if is_logbook_active(st):
-            return ("", "", FS, False)
+            badge = count_badge(st) if sv else None
+            return (badge or "", "", FS, False)
         return ("\uf130", "", ICON_FS, True)
     if lamp_id == "points":
-        txt = compact_points_text(st)
+        txt = compact_points_text(st, show_value=sv)
         return (txt, "", FS, False)
     if lamp_id == "coupler":
-        pct = f"{round(st.bat * 100)}%" if st.bat is not None else ""
+        pct = f"{round(st.bat * 100)}%" if (sv and st.bat is not None) else ""
         return (pct, "", FS, False)
     if lamp_id == "power":
         return (raw, "", ICON_FS, True)
@@ -516,6 +570,10 @@ def display_spec(lamp_id: str, st: State, text_override: str | None = None) -> t
         return (raw, "", ICON_FS, True)
     if not raw:
         return ("", "", FS, False)
+    if not sv and lamp_id not in ("tannoy", "timetable"):
+        toks = raw.split()
+        if len(toks) == 2 and not any(c.isalnum() for c in toks[0]) and is_numeric_badge(toks[1]):
+            raw = toks[0]
     has_alnum = any(c.isalnum() for c in raw)
     is_icon = not has_alnum and len(raw.strip()) <= 2
     return (raw, st.tail, ICON_FS if is_icon else FS, is_icon)

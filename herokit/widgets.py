@@ -172,15 +172,15 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/points": Widget(
         "Points",
-        "Inline volume fader with the active output by name and volume, amber when muted or sound goes nowhere. "
-        "It moves to the headset when the headset comes on and back when it goes off, and marks muted agent "
-        "workspaces on the tape. Click opens the mixer, right-click the devices, middle-click mutes and scrolling "
-        "sets the volume.",
+        "Inline volume fader with the active output's icon and name (and volume percent when `show_values` is on), "
+        "amber when muted or sound goes nowhere. It moves to the headset when the headset comes on and back when it "
+        "goes off, and marks muted agent workspaces on the tape. Click opens the mixer, right-click the devices, "
+        "middle-click mutes and scrolling sets the volume.",
         "packages/points/.config/systemd/user/points.service",
         needs='[Points](https://github.com/Lamproom/points)',
         states={
-            "speakers": State("\U000f04c3 Desk 42", "quiet", vol=0.42),
-            "headset": State("\U000f02ce Nova 42", "quiet", vol=0.42),
+            "speakers": State("\U000f04c3 Desk 42%", "quiet", vol=0.42),
+            "headset": State("\U000f02ce Nova 42%", "quiet", vol=0.42),
             "muted": State("\U000f075f Desk muted", "muted", vol=0.0),
         },
         default="speakers",
@@ -337,9 +337,9 @@ WIDGETS: dict[str, Widget] = {
     "custom/waybill": Widget(
         "Waybill",
         "The lamp for [Waybill](https://github.com/Lamproom/waybill), the task board my agents work from: dim "
-        "until a task of mine holds other work up or a decision is waiting on me, then amber with how many. Click "
-        "opens the drawer, where a decision is settled with one click; right-click brings the board on workspace 6 "
-        "forward.",
+        "until a task of mine holds other work up or a decision is waiting on me, then amber (with a count when "
+        "`show_values` is on). Click opens the drawer, where a decision is settled with one click; right-click "
+        "brings the board on workspace 6 forward.",
         "packages/waybill/.config/waybill/config.toml",
         needs='[Waybill](https://github.com/Lamproom/waybill), `task`',
         states={
@@ -370,10 +370,11 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/lineside": Widget(
         "Lineside",
-        "The lamp for [Lineside](https://github.com/Lamproom/lineside), screenshots: a camera and how many shots I "
-        "took today, frost for a few minutes after one and amber while an agent waits for one. Super+P freezes the "
-        "screen and takes a region in two clicks, and each shot is named for the app it shows. Click opens the shelf "
-        "of shots, where one is copied, edited or sent to the agent that asked; right-click takes a region.",
+        "The lamp for [Lineside](https://github.com/Lamproom/lineside), screenshots: a camera (with today's shot "
+        "count when `show_values` is on), frost for a few minutes after one and amber while an agent waits for one. "
+        "Super+P freezes the screen and takes a region in two clicks, and each shot is named for the app it shows. "
+        "Click opens the shelf of shots, where one is copied, edited or sent to the agent that asked; right-click "
+        "takes a region.",
         "packages/lineside/.config/lineside/config.toml",
         needs='[Lineside](https://github.com/Lamproom/lineside), `grim`, `wl-copy`',
         states={
@@ -404,8 +405,8 @@ WIDGETS: dict[str, Widget] = {
     "custom/broker": Widget(
         "Signal Box",
         "A draining circular grant gauge for [Signal Box](https://github.com/Lamproom/credential-broker#signal-box): "
-        "the frost ring shrinks with the soonest secret grant, the count sits beside it, and the core pulses amber "
-        "while an agent is asking. Click for the panel, middle-click revokes everything.",
+        "the frost ring shrinks with the soonest secret grant (with the live count beside it when `show_values` is "
+        "on), and the core pulses amber while an agent is asking. Click for the panel, middle-click revokes everything.",
         GANTRY,
         needs='[credential-broker](https://github.com/Lamproom/credential-broker)',
         states={
