@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lamproom-herokit"
+version = "0.1.0"
+description = "Shared bar and drawer SVG hero kit for the Lamproom suite"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["fonttools"]
+
+[project.urls]
+Repository = "https://github.com/Lamproom/herokit"
+
+[tool.setuptools.packages.find]
+include = ["herokit*"]
+
+[tool.setuptools.package-data]
+herokit = ["defaults/*"]
