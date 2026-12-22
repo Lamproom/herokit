@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Pre-push gate for herokit (no GitHub Actions CI).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+font="$(find /usr/share/fonts -iname '*JetBrainsMono*Regular.ttf' | head -n 1 || true)"
+bold="$(find /usr/share/fonts -iname '*JetBrainsMono*Bold.ttf' | head -n 1 || true)"
+if [[ -n $font ]]; then
+  export BAR_FONT="$font"
+  export BAR_FONT_BOLD="${bold:-$font}"
+fi
+python3 -m py_compile herokit/*.py tests/*.py
+python3 -m unittest discover -s tests -v
