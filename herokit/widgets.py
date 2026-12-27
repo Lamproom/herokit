@@ -265,13 +265,14 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/layover": Widget(
         "Layover",
-        "The moon for [Layover](https://github.com/Lamproom/layover), the screensaver that replaced hypridle: "
-        "dim in the quiet drawer while armed, promoted into the bar in amber while something keeps the saver away "
-        "(a meeting about to start), red while a video, a call or a hold keeps the screens on, and the tooltip says "
-        "which. After 15 minutes idle a hack runs; after an hour the session locks and the screens turn off. "
-        "Click opens the drawer; middle-click starts now, right-click holds for an hour.",
+        "The moon for [Layover](https://github.com/Lamproom/layover), the screensaver and screen locker "
+        "(built-in `layover-lock`): dim in the quiet drawer while armed, promoted into the bar in amber while "
+        "something keeps the saver away (a meeting about to start), red while a video, a call or a hold keeps "
+        "the screens on, and the tooltip says which. After 15 minutes idle a hack runs; after an hour the "
+        "session locks with `layover-lock` and the screens turn off. Click opens the drawer; middle-click "
+        "starts now, right-click holds for an hour.",
         GANTRY,
-        needs='[Layover](https://github.com/Lamproom/layover), `hyprlock`, `pactl`',
+        needs='[Layover](https://github.com/Lamproom/layover), `pactl`',
         states={
             "armed": State("\U000f0594", "armed"),
             "warn": State("\U000f0594", "warn"),
@@ -419,11 +420,12 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/power-menu": Widget(
         "Power",
-        "[Concourse](https://github.com/Lamproom/concourse)'s power screen tucked inside the quiet drawer: lock, "
-        "screens off, hold the idle line and the screensaver on top, suspend, log out, reboot and shut down under "
-        "them. Those four ask twice and say which builds are still running.",
+        "[Concourse](https://github.com/Lamproom/concourse)'s power screen tucked inside the quiet drawer: lock "
+        "(via [Layover](https://github.com/Lamproom/layover)'s `layover-lock`), screens off, hold the idle line "
+        "and the screensaver on top, suspend, log out, reboot and shut down under them. Those four ask twice "
+        "and say which builds are still running.",
         GANTRY,
-        needs='[Concourse](https://github.com/Lamproom/concourse), `hyprlock`',
+        needs='[Concourse](https://github.com/Lamproom/concourse), [Layover](https://github.com/Lamproom/layover)',
         states={"on": State("\uf011")},
         default="on",
     ),
