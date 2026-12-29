@@ -132,6 +132,11 @@ class HerokitTests(unittest.TestCase):
         bar.draw_instrument(svg, "freight", states["transfer"], 10.0, 0.0, 22.0, 30.0, 10.0, 0.0)
         rendered = svg.render(40, 40, "freight")
         self.assertIn('rx="1.80"', rendered)
+        self.assertGreater(bar.ALL["custom/freight"].width_for("idle"), 0.0)
+        self.assertEqual(bar.ALL["custom/coupler-drives"].width_for("empty"), 0.0)
+        tl = kit.timeline({"group/desk-drawer": [(0.0, "closed"), (1.0, "open"), (3.0, "closed")]}, loop=4.0, still=2.0)
+        self.assertEqual(tl.layout(0.5)[0]["custom/freight"][1], 0.0)
+        self.assertGreater(tl.layout(1.5)[0]["custom/freight"][1], 0.0)
 
 
 if __name__ == "__main__":

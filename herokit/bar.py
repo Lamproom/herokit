@@ -554,7 +554,7 @@ def instrument_width(lamp_id: str, st: State) -> float:
     if lamp_id == "coupler":
         return 38.0 if st.lights_on else 28.0
     if lamp_id == "coupler-drives":
-        return 22.0
+        return 0.0 if ("empty" in cls or not any(st.frames)) else 22.0
     if lamp_id == "freight":
         return 22.0
     if lamp_id == "tannoy":
@@ -1054,9 +1054,9 @@ class Mod:
     def part_widths(self, state: str, text_override: str | None = None) -> tuple[float, float, float]:
         """Returns `(canvas_w, art_w, label_w)` for one state."""
         st = self.w.states[state]
-        if self.w.kind == "custom" and not any(st.frames) and not st.art:
-            return (0.0, 0.0, 0.0)
         cw = instrument_width(self.lamp_id, st)
+        if self.w.kind == "custom" and not any(st.frames) and not st.art and cw == 0.0:
+            return (0.0, 0.0, 0.0)
         aw = float(ART) if st.art else 0.0
         if text_override is not None:
             txt, tail, fs, _ = display_spec(self.lamp_id, st, text_override)
@@ -1145,9 +1145,9 @@ def draw_module_states(
         mine = [(a, b) for a, b, s in segs if s == state]
         if not mine:
             continue
-        if not any(st.frames) and not st.art:
-            continue
         cw, aw, _ = m.part_widths(state) if with_instruments else (0.0, float(ART) if st.art else 0.0, 0.0)
+        if not any(st.frames) and not st.art and cw == 0.0:
+            continue
         color = label_color(m.lamp_id, st)
         pulse = ""
         if is_pulsing(m.lamp_id, st):
