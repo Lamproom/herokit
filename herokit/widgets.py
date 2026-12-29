@@ -418,6 +418,23 @@ WIDGETS: dict[str, Widget] = {
         },
         default="recording",
     ),
+    "custom/freight": Widget(
+        "Freight",
+        "Quiet file manager and transfer lamp for [Freight](https://github.com/Lamproom/freight): dim in the "
+        "desk drawer while idle or with removable drives mounted, frost with progress while transferring, and red "
+        "when a transfer hits a conflict or an eject is blocked. Click toggles the drawer; right-click opens the "
+        "file manager window; middle-click undoes the last operation.",
+        GANTRY,
+        needs='[Freight](https://github.com/Lamproom/freight)',
+        states={
+            "idle": State("", "quiet idle"),
+            "mounted": State("", "quiet mounted"),
+            "transfer": State("64%", "busy transfer"),
+            "conflict": State("!", "busy conflict"),
+            "blocked": State("1", "busy stop"),
+        },
+        default="idle",
+    ),
     "custom/broker": Widget(
         "Signal Box",
         "A draining circular grant gauge for [Signal Box](https://github.com/Lamproom/credential-broker#signal-box): "

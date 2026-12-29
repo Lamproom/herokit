@@ -114,6 +114,25 @@ class HerokitTests(unittest.TestCase):
         self.assertIn('<circle cx="16.00"', rendered)
         self.assertIn('r="2.0"', rendered)
 
+    def test_freight_lamp(self):
+        states = widgets.WIDGETS["custom/freight"].states
+        self.assertEqual(bar.tone_for("freight", states["idle"]), "dim")
+        self.assertEqual(bar.tone_for("freight", states["mounted"]), "dim")
+        self.assertEqual(bar.tone_for("freight", states["transfer"]), "frost")
+        self.assertEqual(bar.tone_for("freight", states["conflict"]), "red")
+        self.assertEqual(bar.tone_for("freight", states["blocked"]), "red")
+        self.assertEqual(bar.display_spec("freight", states["idle"])[0], "")
+        self.assertEqual(bar.display_spec("freight", states["transfer"])[0], "64%")
+        self.assertEqual(bar.display_spec("freight", states["conflict"])[0], "!")
+        self.assertEqual(bar.instrument_width("freight", states["idle"]), 22.0)
+        self.assertFalse(bar.is_pulsing("freight", states["idle"]))
+        self.assertTrue(bar.is_pulsing("freight", states["transfer"]))
+        self.assertTrue(bar.is_pulsing("freight", states["conflict"]))
+        svg = svgkit.Svg(4.0)
+        bar.draw_instrument(svg, "freight", states["transfer"], 10.0, 0.0, 22.0, 30.0, 10.0, 0.0)
+        rendered = svg.render(40, 40, "freight")
+        self.assertIn('rx="1.80"', rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

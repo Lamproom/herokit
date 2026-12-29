@@ -59,7 +59,7 @@ DEFAULT_LAYOUT = {
     "groups": {
         "lamps": ["roundhouse", "switchyard", "waybill", "broker", "tablet", "logbook", "tender"],
         "audio": ["points", "coupler"],
-        "desk": ["telegraph", "lineside", "layover", "daypress", "concourse", "power"],
+        "desk": ["telegraph", "lineside", "layover", "daypress", "concourse", "freight", "power"],
     },
 }
 
@@ -67,6 +67,7 @@ DEFAULT_QUIET = {
     "custom/layover": ("group/desk-drawer", {"armed", "dark"}),
     "custom/daypress": ("group/desk-drawer", {"armed"}),
     "custom/concourse": ("group/desk-drawer", {"recording", "off"}),
+    "custom/freight": ("group/desk-drawer", {"quiet", "idle", "mounted"}),
     "custom/power-menu": ("group/desk-drawer", set()),
 }
 
@@ -90,6 +91,7 @@ ID_TO_MOD = {
     "layover": "custom/layover",
     "daypress": "custom/daypress",
     "concourse": "custom/concourse",
+    "freight": "custom/freight",
     "power": "custom/power-menu",
     "timetable": "custom/timetable",
 }
@@ -420,6 +422,13 @@ def tone_for(lamp_id: str, st: State) -> str:
     elif lamp_id == "concourse":
         if "recording" in cls:
             return "dim"
+    elif lamp_id == "freight":
+        if cls & {"conflict", "stop", "error", "blocked"}:
+            return "red"
+        if cls & {"transfer", "busy"}:
+            return "frost"
+        if cls & {"quiet", "idle", "mounted"}:
+            return "dim"
     elif lamp_id == "coupler-drives":
         if cls & {"blocked", "error", "red"}:
             return "red"
@@ -546,6 +555,8 @@ def instrument_width(lamp_id: str, st: State) -> float:
         return 38.0 if st.lights_on else 28.0
     if lamp_id == "coupler-drives":
         return 22.0
+    if lamp_id == "freight":
+        return 22.0
     if lamp_id == "tannoy":
         return 20.0 if "playing" in cls else 0.0
     return 0.0
@@ -581,6 +592,11 @@ def display_spec(
         else:
             rest = raw.strip()
         return (rest, "", FS, False)
+    if lamp_id == "freight":
+        cls = state_classes(st)
+        if cls & {"quiet", "idle", "mounted"} and not (cls & {"conflict", "stop", "transfer"}):
+            return ("", "", FS, False)
+        return (raw.strip(), "", FS, False)
     if lamp_id == "power":
         return (raw, "", ICON_FS, True)
     if lamp_id == "launcher":
@@ -625,6 +641,8 @@ def is_pulsing(lamp_id: str, st: State) -> bool:
         return "now" in cls
     if lamp_id == "coupler-drives":
         return bool(cls & {"flushing", "blocked", "error"})
+    if lamp_id == "freight":
+        return bool(cls & {"transfer", "conflict", "stop"})
     return bool(cls & {"alarm", "critical", "api-critical"})
 
 
@@ -961,6 +979,26 @@ def draw_instrument(
             svg.add(rounded_rect_svg(x0 + 5.6, cy - 0.8, 5.8, 4.4, 1.0, fill_attr(outline, 0.96)))
         elif is_mounted:
             svg.add(f'<circle cx="{x0 + 6.0:.2f}" cy="{cy:.2f}" r="2.0" {fill_attr(outline, 0.96)}/>')
+    elif lamp_id == "freight":
+        is_alert = bool(cls & {"conflict", "stop", "error", "blocked"})
+        is_busy = "transfer" in cls
+        is_mounted = "mounted" in cls
+        outline = PAL["red"] if is_alert else (PAL["frost"] if is_busy else PAL["dim"])
+        svg.add(
+            rounded_rect_svg(
+                x0 + 1.5,
+                cy - 5.5,
+                19.0,
+                9.5,
+                1.8,
+                f'{fill_attr(outline, 0.16 if is_busy else 0.0)} {stroke_attr(outline, 0.92)} stroke-width="1.35"',
+            )
+        )
+        svg.add(rounded_rect_svg(x0 + 7.5, cy - 4.0, 7.0, 6.5, 0.9, fill_attr(outline, 0.85 if is_busy else 0.45)))
+        if is_mounted and not is_busy and not is_alert:
+            svg.add(f'<circle cx="{x0 + 11.0:.2f}" cy="{cy - 0.8:.2f}" r="1.5" {fill_attr(PAL["yellow"], 0.95)}/>')
+        svg.add(f'<circle cx="{x0 + 6.0:.2f}" cy="{cy + 6.0:.2f}" r="1.6" {fill_attr(outline, 0.92)}/>')
+        svg.add(f'<circle cx="{x0 + 16.0:.2f}" cy="{cy + 6.0:.2f}" r="1.6" {fill_attr(outline, 0.92)}/>')
     elif lamp_id == "tannoy":
         for i, lv in enumerate((0.46, 0.88, 0.62)):
             bh = max(3.5, lv * 18.0)
