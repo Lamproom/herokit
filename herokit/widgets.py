@@ -210,8 +210,7 @@ WIDGETS: dict[str, Widget] = {
         "workspace), and an amber mic while transcribing. Click for the "
         "[Logbook](https://github.com/Lamproom/logbook) drawer; right-click stops, middle-click dictates.",
         GANTRY,
-        needs='[Logbook](https://github.com/Lamproom/logbook), [voxtype](https://voxtype.io), '
-        '`wf-recorder`, `slurp`, `ffmpeg`',
+        needs='[Logbook](https://github.com/Lamproom/logbook), `whisper-cpp`, `gpu-screen-recorder`, `ffmpeg`',
         states={
             "off": State("\uf130", "off"),
             "mic": State("\U000f036c chrome", "mic", levels=(0.30, 0.70, 0.50, 0.80, 0.40)),
@@ -272,7 +271,7 @@ WIDGETS: dict[str, Widget] = {
         "session locks with `layover-lock` and the screens turn off. Click opens the drawer; middle-click "
         "starts now, right-click holds for an hour.",
         GANTRY,
-        needs='[Layover](https://github.com/Lamproom/layover), `pactl`',
+        needs='[Layover](https://github.com/Lamproom/layover)',
         states={
             "armed": State("\U000f0594", "armed"),
             "warn": State("\U000f0594", "warn"),
@@ -289,7 +288,7 @@ WIDGETS: dict[str, Widget] = {
         "Gruvbox, Catppuccin, or Warm Paper with an optional Species Info Card. Click opens the drawer; right-click "
         "advances to the next plate, middle-click pins.",
         GANTRY,
-        needs='[Daypress](https://github.com/Lamproom/daypress), `awww`, `potrace`',
+        needs='[Daypress](https://github.com/Lamproom/daypress)',
         states={
             "armed": State("\U000f032a", "armed"),
             "pin": State("\U000f032a pin", "pinned"),
@@ -377,7 +376,7 @@ WIDGETS: dict[str, Widget] = {
         "Click opens the shelf of shots, where one is copied, edited or sent to the agent that asked; right-click "
         "takes a region.",
         "packages/lineside/.config/lineside/config.toml",
-        needs='[Lineside](https://github.com/Lamproom/lineside), `grim`, `wl-copy`',
+        needs='[Lineside](https://github.com/Lamproom/lineside)',
         states={
             "away": State(""),
             "fresh": State("\U000f0100 1", "frost"),
@@ -395,7 +394,7 @@ WIDGETS: dict[str, Widget] = {
         "the previews or it is paused, red when the watcher is down. Click opens the history, where Enter pastes "
         "into the window I came from; right-click pauses it for 30 minutes.",
         GANTRY,
-        needs='[Concourse](https://github.com/Lamproom/concourse), `wl-clipboard`, `wtype`, `fd`',
+        needs='[Concourse](https://github.com/Lamproom/concourse)',
         states={
             "recording": State("\U000f0147", "recording"),
             "hidden": State("\U000f0147", "hidden"),
