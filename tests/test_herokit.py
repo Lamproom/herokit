@@ -89,6 +89,31 @@ class HerokitTests(unittest.TestCase):
             "\U000f00ed Standup in 28m",
         )
 
+    def test_coupler_drives_lamp(self):
+        states = widgets.WIDGETS["custom/coupler-drives"].states
+        self.assertEqual(bar.tone_for("coupler-drives", states["empty"]), "dim")
+        self.assertEqual(bar.tone_for("coupler-drives", states["mounted"]), "frost")
+        self.assertEqual(bar.tone_for("coupler-drives", states["flushing"]), "yellow")
+        self.assertEqual(bar.tone_for("coupler-drives", states["locked"]), "yellow")
+        self.assertEqual(bar.tone_for("coupler-drives", states["blocked"]), "red")
+
+        self.assertEqual(bar.display_spec("coupler-drives", states["mounted"])[0], "")
+        self.assertEqual(bar.display_spec("coupler-drives", states["flushing"])[0], "38.4 MB/s")
+        self.assertEqual(bar.display_spec("coupler-drives", states["locked"])[0], "1")
+        self.assertEqual(bar.display_spec("coupler-drives", states["blocked"])[0], "1")
+
+        self.assertEqual(bar.instrument_width("coupler-drives", states["mounted"]), 22.0)
+        self.assertTrue(bar.is_pulsing("coupler-drives", states["flushing"]))
+        self.assertTrue(bar.is_pulsing("coupler-drives", states["blocked"]))
+        self.assertFalse(bar.is_pulsing("coupler-drives", states["mounted"]))
+        self.assertFalse(bar.is_pulsing("coupler-drives", states["locked"]))
+
+        svg = svgkit.Svg(4.0)
+        bar.draw_instrument(svg, "coupler-drives", states["mounted"], 10.0, 0.0, 22.0, 30.0, 10.0, 0.0)
+        rendered = svg.render(40, 40, "drives")
+        self.assertIn('<circle cx="16.00"', rendered)
+        self.assertIn('r="2.0"', rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

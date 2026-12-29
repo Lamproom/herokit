@@ -624,7 +624,7 @@ def is_pulsing(lamp_id: str, st: State) -> bool:
     if lamp_id == "timetable":
         return "now" in cls
     if lamp_id == "coupler-drives":
-        return bool(cls & {"flushing"})
+        return bool(cls & {"flushing", "blocked", "error"})
     return bool(cls & {"alarm", "critical", "api-critical"})
 
 
@@ -959,6 +959,8 @@ def draw_instrument(
                 f'fill="none" {stroke_attr(outline, 0.96)} stroke-width="1.3"/>'
             )
             svg.add(rounded_rect_svg(x0 + 5.6, cy - 0.8, 5.8, 4.4, 1.0, fill_attr(outline, 0.96)))
+        elif is_mounted:
+            svg.add(f'<circle cx="{x0 + 6.0:.2f}" cy="{cy:.2f}" r="2.0" {fill_attr(outline, 0.96)}/>')
     elif lamp_id == "tannoy":
         for i, lv in enumerate((0.46, 0.88, 0.62)):
             bh = max(3.5, lv * 18.0)
