@@ -203,6 +203,22 @@ WIDGETS: dict[str, Widget] = {
         },
         default="ok",
     ),
+    "custom/coupler-drives": Widget(
+        "Drives",
+        "Quiet-until-mounted USB drive lamp from [Coupler](https://github.com/Lamproom/coupler): hidden when no "
+        "removable drive is attached, frost while mounted, amber while flushing writes or waiting on LUKS unlock, "
+        "and red when an eject is blocked or errors. Click opens the Drives tab in Coupler; right-click quick-ejects.",
+        "packages/coupler/.config/coupler/config.toml",
+        needs='[Coupler](https://github.com/Lamproom/coupler), UDisks2',
+        states={
+            "empty": State("", "empty"),
+            "mounted": State("\U000f02ca", "mounted"),
+            "flushing": State("\U000f02ca 38.4 MB/s", "flushing"),
+            "locked": State("\U000f02ca", "locked"),
+            "blocked": State("\U000f02ca busy", "blocked"),
+        },
+        default="empty",
+    ),
     "custom/logbook": Widget(
         "Logbook",
         "One On Air lamp for the mic: a dim mic glyph while quiet, a 5-bar frost VU meter while another app has "

@@ -55,7 +55,7 @@ DEFAULT_PALETTE = {
 DEFAULT_LAYOUT = {
     "left": ["launcher", "workspaces", "window"],
     "center": [],
-    "right": ["tannoy", "group:lamps", "group:audio", "group:desk", "timetable", "tray"],
+    "right": ["tannoy", "group:lamps", "group:audio", "coupler-drives", "group:desk", "timetable", "tray"],
     "groups": {
         "lamps": ["roundhouse", "switchyard", "waybill", "broker", "tablet", "logbook", "tender"],
         "audio": ["points", "coupler"],
@@ -84,6 +84,7 @@ ID_TO_MOD = {
     "tender": "custom/tender",
     "points": "custom/points",
     "coupler": "custom/coupler",
+    "coupler-drives": "custom/coupler-drives",
     "telegraph": "custom/telegraph",
     "lineside": "custom/lineside",
     "layover": "custom/layover",
@@ -419,6 +420,15 @@ def tone_for(lamp_id: str, st: State) -> str:
     elif lamp_id == "concourse":
         if "recording" in cls:
             return "dim"
+    elif lamp_id == "coupler-drives":
+        if cls & {"blocked", "error", "red"}:
+            return "red"
+        if cls & {"flushing", "locked", "amber"}:
+            return "yellow"
+        if cls & {"mounted", "frost"}:
+            return "frost"
+        if cls & {"quiet", "empty"}:
+            return "dim"
     if cls & {
         "act", "failed", "alarm", "error", "broken", "dropped", "red",
         "critical", "recording", "dictating", "api-critical", "credits-out",
@@ -534,6 +544,8 @@ def instrument_width(lamp_id: str, st: State) -> float:
         return 34.0
     if lamp_id == "coupler":
         return 38.0 if st.lights_on else 28.0
+    if lamp_id == "coupler-drives":
+        return 22.0
     if lamp_id == "tannoy":
         return 20.0 if "playing" in cls else 0.0
     return 0.0
@@ -562,6 +574,13 @@ def display_spec(
     if lamp_id == "coupler":
         pct = f"{round(st.bat * 100)}%" if (sv and st.bat is not None) else ""
         return (pct, "", FS, False)
+    if lamp_id == "coupler-drives":
+        toks = raw.split()
+        if toks and not any(c.isalnum() for c in toks[0]):
+            rest = " ".join(toks[1:])
+        else:
+            rest = raw.strip()
+        return (rest, "", FS, False)
     if lamp_id == "power":
         return (raw, "", ICON_FS, True)
     if lamp_id == "launcher":
@@ -604,6 +623,8 @@ def is_pulsing(lamp_id: str, st: State) -> bool:
         return bool(cls & {"asking", "connecting", "signin"})
     if lamp_id == "timetable":
         return "now" in cls
+    if lamp_id == "coupler-drives":
+        return bool(cls & {"flushing"})
     return bool(cls & {"alarm", "critical", "api-critical"})
 
 
@@ -877,6 +898,67 @@ def draw_instrument(
         svg.add(rounded_rect_svg(x0 + 4.0, cy - 4.0, bw, 8.0, 1.4, fill_attr(bc, ba)))
         if st.lights_on:
             svg.add(f'<circle cx="{x0 + 32.5:.2f}" cy="{cy:.2f}" r="3.2" {fill_attr(PAL["yellow"], 0.95)}/>')
+    elif lamp_id == "coupler-drives":
+        if cls & {"blocked", "error", "red"}:
+            outline = PAL["red"]
+            is_mounted = False
+        elif cls & {"flushing", "locked", "amber"}:
+            outline = PAL["yellow"]
+            is_mounted = False
+        elif cls & {"mounted", "frost"}:
+            outline = PAL["frost"]
+            is_mounted = True
+        else:
+            outline = PAL["dim"]
+            is_mounted = False
+        if is_mounted:
+            svg.add(
+                rounded_rect_svg(
+                    x0 + 1.6,
+                    cy - 5.5,
+                    13.8,
+                    11.0,
+                    2.4,
+                    f'{fill_attr(outline, 0.16)} {stroke_attr(outline, 0.92)} stroke-width="1.4"',
+                )
+            )
+        else:
+            svg.add(
+                rounded_rect_svg(
+                    x0 + 1.6,
+                    cy - 5.5,
+                    13.8,
+                    11.0,
+                    2.4,
+                    f'fill="none" {stroke_attr(outline, 0.92)} stroke-width="1.4"',
+                )
+            )
+        svg.add(
+            rounded_rect_svg(
+                x0 + 15.4,
+                cy - 3.2,
+                5.0,
+                6.4,
+                1.1,
+                f'fill="none" {stroke_attr(outline, 0.85)} stroke-width="1.25"',
+            )
+        )
+        for dy in (-1.3, 1.3):
+            svg.add(f'<circle cx="{x0 + 17.9:.2f}" cy="{cy + dy:.2f}" r="0.75" {fill_attr(outline, 0.85)}/>')
+        if cls & {"blocked", "error", "red"}:
+            svg.add(rounded_rect_svg(x0 + 7.6, cy - 3.4, 1.8, 4.2, 0.8, fill_attr(outline, 0.98)))
+            svg.add(f'<circle cx="{x0 + 8.5:.2f}" cy="{cy + 2.6:.2f}" r="1.0" {fill_attr(outline, 0.98)}/>')
+        elif "flushing" in cls:
+            for i, bh in enumerate((4.0, 6.8, 5.0)):
+                svg.add(
+                    rounded_rect_svg(x0 + 4.3 + i * 3.1, cy + 3.2 - bh, 1.9, bh, 0.7, fill_attr(outline, 0.96))
+                )
+        elif "locked" in cls:
+            svg.add(
+                f'<path d="M {x0 + 6.4:.2f} {cy - 1.2:.2f} A 2.1 2.1 0 0 1 {x0 + 10.6:.2f} {cy - 1.2:.2f}" '
+                f'fill="none" {stroke_attr(outline, 0.96)} stroke-width="1.3"/>'
+            )
+            svg.add(rounded_rect_svg(x0 + 5.6, cy - 0.8, 5.8, 4.4, 1.0, fill_attr(outline, 0.96)))
     elif lamp_id == "tannoy":
         for i, lv in enumerate((0.46, 0.88, 0.62)):
             bh = max(3.5, lv * 18.0)
