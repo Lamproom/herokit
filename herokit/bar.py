@@ -407,7 +407,7 @@ def tone_for(lamp_id: str, st: State) -> str:
     cls = state_classes(st)
     if lamp_id == "tannoy":
         if "playing" in cls:
-            return "yellow"
+            return "frost"
         if "paused" in cls or "stopped" in cls:
             return "dim"
     elif lamp_id == "timetable":
@@ -1007,7 +1007,7 @@ def draw_instrument(
             bh = max(3.5, lv * 18.0)
             extra = f' class="pulse" style="animation-duration:{beat * 0.85:.4f}s;animation-delay:{-(i * 0.28):.4f}s"'
             svg.add(
-                rounded_rect_svg(x0 + 2.0 + i * 5.6, cy + 9.0 - bh, 3.6, bh, 1.3, fill_attr(PAL["yellow"], 0.95) + extra)
+                rounded_rect_svg(x0 + 2.0 + i * 5.6, cy + 9.0 - bh, 3.6, bh, 1.3, fill_attr(PAL["frost"], 0.95) + extra)
             )
 
 
@@ -1017,7 +1017,7 @@ def draw_chrome_overlay(svg: Svg, lamp_id: str, st: State, x0: float, y0: float,
         bw = max(4.0, w - 12.0)
         y = y0 + h - 3.0
         svg.add(rounded_rect_svg(x0 + 6.0, y, bw, 2.2, 1.1, fill_attr(PAL["dim"], 0.35)))
-        fill_c = PAL["yellow"] if playing else PAL["dim"]
+        fill_c = PAL["frost"] if playing else PAL["dim"]
         fill_a = 0.95 if playing else 0.75
         svg.add(rounded_rect_svg(x0 + 6.0, y, max(2.0, bw * st.progress), 2.2, 1.1, fill_attr(fill_c, fill_a)))
     elif lamp_id == "timetable" and st.strip is not None:
