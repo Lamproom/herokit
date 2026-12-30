@@ -27,7 +27,6 @@ class State:
     progress: float | None = None
     rings: tuple[float, float, float] | None = None
     aspect: str | None = None
-    steps: tuple[float, ...] = ()
     grant: float | None = None
     asking: bool = False
     levels: tuple[float, ...] = ()
@@ -338,13 +337,13 @@ WIDGETS: dict[str, Widget] = {
     "custom/switchyard": Widget(
         "Switchyard",
         "A 3-aspect railway signal for [Switchyard](https://github.com/Lamproom/switchyard), the board that builds, "
-        "launches and deploys everything, one heavy build at a time: green at rest, pulsing amber with step bars "
-        "while building, pulsing red when a run breaks.",
+        "launches and deploys everything, with heavy builds sharing one queue: green at rest, pulsing amber while "
+        "building, pulsing red when a run breaks or a probe is down.",
         "packages/switchyard/.config/switchyard/config.toml",
         needs='[Switchyard](https://github.com/Lamproom/switchyard)',
         states={
             "idle": State("\U000f0431", "idle", aspect="green"),
-            "building": State("\U000f0431", "building", aspect="amber", steps=(0.90, 0.65, 0.40)),
+            "building": State("\U000f0431", "building", aspect="amber"),
             "ok": State("\U000f0431", "ok", aspect="green"),
             "failed": State("\U000f0431", "failed", aspect="red"),
         },

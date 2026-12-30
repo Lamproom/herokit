@@ -542,7 +542,7 @@ def instrument_width(lamp_id: str, st: State) -> float:
     if lamp_id == "roundhouse":
         return 30.0
     if lamp_id == "switchyard":
-        return 38.0 if ("building" in cls or st.steps) else 20.0
+        return 20.0
     if lamp_id == "broker":
         return 24.0
     if lamp_id == "logbook":
@@ -800,8 +800,8 @@ def draw_instrument(
             )
     elif lamp_id == "switchyard":
         active_aspect = st.aspect or ("red" if tone == "red" else "amber" if tone in ("yellow", "orange") else "green")
-        building = "building" in cls or bool(st.steps)
-        hx = x0 + (3.0 if building else (w - 14.0) * 0.5)
+        building = "building" in cls
+        hx = x0 + (w - 14.0) * 0.5
         hy = cy - 12.0
         svg.add(
             rounded_rect_svg(
@@ -820,20 +820,6 @@ def draw_instrument(
             alpha = (0.70 if name == "green" and not building else 0.95) if lit else 0.18
             extra = pulse_attr if (lit and (building or name == "red")) else ""
             svg.add(f'<circle cx="{hx + 7.0:.2f}" cy="{ly:.2f}" r="{rad:.1f}" {fill_attr(col, alpha)}{extra}/>')
-        if building:
-            bars = st.steps or (0.8, 0.55, 0.35)
-            for i, v in enumerate(bars[:4]):
-                bh = max(3.0, 16.0 * max(0.18, min(1.0, v)))
-                svg.add(
-                    rounded_rect_svg(
-                        x0 + 20.5 + i * 4.4,
-                        cy + 8.0 - bh,
-                        3.2,
-                        bh,
-                        1.2,
-                        fill_attr(PAL["yellow"], 0.92),
-                    )
-                )
     elif lamp_id == "broker":
         cx = x0 + w * 0.5
         fill_v = st.grant or 0.0
