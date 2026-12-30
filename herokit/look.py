@@ -261,11 +261,15 @@ class Style:
         return float(v) if v else 1.0
 
     def _side(self, prop: str) -> list[float]:
-        sides = _box(self.props.get(prop))
+        def px(v: str | None) -> str | None:
+            # An em is the element's own font size here; `_px` drops the unit.
+            return v and re.sub(r"(-?[\d.]+)em\b", lambda m: f"{float(m[1]) * self.font_size:g}px", v)
+
+        sides = _box(px(self.props.get(prop)))
         for i, s in enumerate(("top", "right", "bottom", "left")):
             v = self.props.get(f"{prop}-{s}")
             if v is not None:
-                sides[i] = _px(v)
+                sides[i] = _px(px(v))
         return sides
 
     @property

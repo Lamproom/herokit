@@ -27,6 +27,10 @@ class HerokitTests(unittest.TestCase):
         self.assertEqual(lk.style("window.drawer", "box.a", "box.b", "label").font_size, 10.0)
         self.assertEqual(lk.style("window.drawer", "box.a", "label.c").font_size, 26.0)
 
+    def test_em_padding_is_of_the_elements_own_size(self):
+        lk = kit.Look(app_css=".b { font-size: 10px; padding: 0.2em 0.5em 3px 1px; }")
+        self.assertEqual(lk.style("window.drawer", "label.b").padding, [2.0, 5.0, 3.0, 1.0])
+
     def test_bar_layout_and_widgets(self):
         self.assertGreater(len(bar.ALL), 0)
         self.assertIn("custom/roundhouse", widgets.WIDGETS)
