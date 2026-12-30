@@ -881,6 +881,9 @@ def draw_instrument(
             else:
                 tc, ta = PAL["fg"], 0.62
             svg.add(rounded_rect_svg(bx, cy + 10.0 - fh, 4.8, fh, 1.5, fill_attr(tc, ta)))
+        if "LOCK" in st.frames[0]:
+            # Paid calls locked: Gantry's violet bar across the tanks.
+            svg.add(rounded_rect_svg(x0 + 1.8, cy - 1.4, 26.4, 2.8, 1.4, fill_attr(PAL["purple"], 1.0)))
     elif lamp_id == "points":
         vol = 0.5 if st.vol is None else max(0.0, min(1.0, st.vol))
         muted = bool(cls & {"muted", "warn"})
