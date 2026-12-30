@@ -421,17 +421,16 @@ WIDGETS: dict[str, Widget] = {
     "custom/freight": Widget(
         "Freight",
         "Quiet file manager and transfer lamp for [Freight](https://github.com/Lamproom/freight): dim in the "
-        "desk drawer while idle or with removable drives mounted, frost with progress while transferring, and red "
-        "when a transfer hits a conflict or an eject is blocked. Click toggles the drawer; right-click opens the "
-        "file manager window; middle-click undoes the last operation.",
+        "desk drawer while idle, frost with progress while transferring, and red when a transfer hits a conflict, "
+        "fails, or Freight's daemon is down. Click toggles the drawer, where undo says what it will reverse; "
+        "right-click opens the file manager window.",
         GANTRY,
         needs='[Freight](https://github.com/Lamproom/freight)',
         states={
             "idle": State("", "quiet idle"),
-            "mounted": State("", "quiet mounted"),
             "transfer": State("64%", "busy transfer"),
             "conflict": State("!", "busy conflict"),
-            "blocked": State("1", "busy stop"),
+            "failed": State("!", "error failed"),
         },
         default="idle",
     ),

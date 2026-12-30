@@ -127,10 +127,9 @@ class HerokitTests(unittest.TestCase):
     def test_freight_lamp(self):
         states = widgets.WIDGETS["custom/freight"].states
         self.assertEqual(bar.tone_for("freight", states["idle"]), "dim")
-        self.assertEqual(bar.tone_for("freight", states["mounted"]), "dim")
         self.assertEqual(bar.tone_for("freight", states["transfer"]), "frost")
         self.assertEqual(bar.tone_for("freight", states["conflict"]), "red")
-        self.assertEqual(bar.tone_for("freight", states["blocked"]), "red")
+        self.assertEqual(bar.tone_for("freight", states["failed"]), "red")
         self.assertEqual(bar.display_spec("freight", states["idle"])[0], "")
         self.assertEqual(bar.display_spec("freight", states["transfer"])[0], "64%")
         self.assertEqual(bar.display_spec("freight", states["conflict"])[0], "!")
