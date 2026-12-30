@@ -459,5 +459,11 @@ class Look:
             # currentColor in an inherited color means the parent's color
             if spec.get("color") in ("currentColor", "inherit"):
                 spec = {**spec, "color": props["color"]}
+            # em is the parent's size, and is inherited as the pixels it makes
+            size = str(spec.get("font-size", ""))
+            if size.endswith("em"):
+                parent = _px(props["font-size"], 13.0)
+                scale = float(size.removesuffix("rem").removesuffix("em"))
+                spec = {**spec, "font-size": f"{scale * (13.0 if size.endswith('rem') else parent):g}px"}
             props.update(spec)
         return Style(props, self)

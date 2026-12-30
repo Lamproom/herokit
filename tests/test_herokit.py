@@ -21,6 +21,12 @@ class HerokitTests(unittest.TestCase):
         style = lk.style("window.drawer", "box.panel")
         self.assertTrue(style.background.hex.startswith("#"))
 
+    def test_em_sizes_follow_the_parent(self):
+        lk = kit.Look(app_css="box.a { font-size: 20px; } .b { font-size: 0.5em; } .c { font-size: 2rem; }")
+        self.assertEqual(lk.style("window.drawer", "box.a", "label.b").font_size, 10.0)
+        self.assertEqual(lk.style("window.drawer", "box.a", "box.b", "label").font_size, 10.0)
+        self.assertEqual(lk.style("window.drawer", "box.a", "label.c").font_size, 26.0)
+
     def test_bar_layout_and_widgets(self):
         self.assertGreater(len(bar.ALL), 0)
         self.assertIn("custom/roundhouse", widgets.WIDGETS)
