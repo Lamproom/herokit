@@ -147,6 +147,13 @@ class HerokitTests(unittest.TestCase):
         self.assertEqual(tl.layout(0.5)[0]["custom/freight"][1], 0.0)
         self.assertGreater(tl.layout(1.5)[0]["custom/freight"][1], 0.0)
 
+    def test_tablet_network_lamp_states(self):
+        states = widgets.WIDGETS["custom/tablet"].states
+        self.assertEqual(bar.tone_for("tablet", states["lan-ok"]), "green")
+        self.assertEqual(bar.tone_for("tablet", states["wifi-ok"]), "green")
+        self.assertEqual(bar.tone_for("tablet", states["portal"]), "orange")
+        self.assertEqual(bar.tone_for("tablet", states["down"]), "red")
+
 
 if __name__ == "__main__":
     unittest.main()

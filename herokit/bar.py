@@ -441,10 +441,10 @@ def tone_for(lamp_id: str, st: State) -> str:
     if cls & {
         "act", "failed", "alarm", "error", "broken", "dropped", "red",
         "critical", "recording", "dictating", "api-critical", "credits-out",
-        "now", "open",
+        "now", "open", "down",
     }:
         return "red"
-    if cls & {"stale", "api-active"}:
+    if cls & {"stale", "api-active", "portal"}:
         return "orange"
     if cls & {
         "heads-up", "building", "queued", "needs-you", "asking", "ending",
@@ -453,7 +453,7 @@ def tone_for(lamp_id: str, st: State) -> str:
         "soon", "hidden", "paused", "night", "missed",
     }:
         return "yellow"
-    if cls & {"ok", "calm", "credits-ready", "focus", "own"}:
+    if cls & {"ok", "calm", "credits-ready", "focus", "own", "lan-ok", "wifi-ok"}:
         return "green"
     if cls & {"running", "held", "frost", "mic", "saver", "playing", "next", "in", "picking"}:
         return "frost"

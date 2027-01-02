@@ -260,20 +260,25 @@ WIDGETS: dict[str, Widget] = {
     ),
     "custom/tablet": Widget(
         "Tablet",
-        "The lamp for [Tablet](https://github.com/Lamproom/tablet), the work VPN through openvpn3: frost only while "
-        "the tunnel is up and a probe answers through it, plain until one has, amber while it connects or waits on "
-        "the web sign-in or an agent's request, orange when openvpn3 says connected but nothing gets through, red "
-        "when it failed or dropped. Click opens the drawer, right-click opens it on Checks, middle-click checks now.",
+        "The lamp for [Tablet](https://github.com/Lamproom/tablet), networking and the work VPN: green on Ethernet "
+        "or Wi-Fi, frost only while the tunnel is up and a probe answers through it, plain until one has, amber "
+        "while it connects, waits on a web sign-in or an agent's request, or is degraded, orange when stale or "
+        "behind a captive portal, red when it failed, dropped, or lost its link. Click opens the drawer, right-click "
+        "opens it on Checks, middle-click checks now.",
         "packages/tablet/.config/tablet/config.example.toml",
         needs='[Tablet](https://github.com/Lamproom/tablet), `openvpn3`',
         states={
             "off": State("\U000f0319", "off"),
+            "lan-ok": State("\U000f0319", "lan-ok"),
+            "wifi-ok": State("\U000f0319", "wifi-ok"),
             "asking": State("\U000f0319 asked", "asking"),
             "connecting": State("\U000f0319 \u2026", "connecting"),
             "signin": State("\U000f0319 sign in", "signin"),
             "held": State("\U000f0318", "held"),
             "unchecked": State("\U000f0318", "unchecked"),
             "stale": State("\U000f0319 stale", "stale"),
+            "portal": State("\U000f0319 portal", "portal"),
+            "down": State("\U000f0319 down", "down"),
         },
         default="off",
     ),
